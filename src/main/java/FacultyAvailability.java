@@ -1,54 +1,35 @@
 public class FacultyAvailability {
-    private FacultyMember faculty;
-    private String day;
-    private int startMinute;
-    private int minuteEnd;
+    private final FacultyMember faculty;
+    private final String day;
+    private final int startMinute;
+    private final int minuteEnd;
 
     public FacultyAvailability(FacultyMember faculty, String day, int startMinute, int minuteEnd) {
-
-        if (faculty == null)
-        {
-            throw new IllegalArgumentException("Faculty is empty");
-        }
-        if (day == null || day.isEmpty())
-        {
-            throw new IllegalArgumentException("Day is empty");
-        }
-        if (startMinute < 0 || minuteEnd > 60 * 24 || startMinute >= minuteEnd)
-        {
-            throw new IllegalArgumentException("Faculty unavailable");
+        if (faculty == null) throw new IllegalArgumentException("Faculty cannot be null.");
+        if (day == null || day.isBlank()) throw new IllegalArgumentException("Day cannot be blank.");
+        if (startMinute < 0 || minuteEnd > 1440 || startMinute >= minuteEnd) {
+            throw new IllegalArgumentException("Invalid unavailable interval.");
         }
         this.faculty = faculty;
-        this.day = day;
+        this.day = day.trim();
         this.startMinute = startMinute;
         this.minuteEnd = minuteEnd;
     }
 
-    public FacultyMember getFaculty() {
-        return faculty;
-    }
+    public FacultyMember getFaculty() { return faculty; }
+    public String getDay() { return day; }
+    public int getStartMinute() { return startMinute; }
+    public int getMinuteEnd() { return minuteEnd; }
 
-    public String getDay() {
-        return day;
-    }
-
-    public int getStartMinute() {
-        return startMinute;
-    }
-
-    public int getMinuteEnd() {
-        return minuteEnd;
-    }
-
-    public boolean conflictsWith (Course course)
-    {
-        if (course == null || course.getMeetingDay() == null)
-        {
-            return false;
-        }
-
+    public boolean conflictsWith(Course course) {
+        if (course == null || !course.hasMeetingTime()) return false;
         return day.equalsIgnoreCase(course.getMeetingDay())
                 && startMinute < course.getEndMinute()
                 && minuteEnd > course.getStartMinute();
+    }
+
+    @Override
+    public String toString() {
+        return faculty.getEmployeeId() + " unavailable " + day + " " + startMinute + "-" + minuteEnd;
     }
 }

@@ -1,6 +1,7 @@
 public class InvalidTeachingAssignmentException extends RuntimeException {
-    public InvalidTeachingAssignmentException(String message)
-    {
+    private static final long serialVersionUID = 1L;
+
+    public InvalidTeachingAssignmentException(String message) {
         super(message);
     }
 }

@@ -1,156 +1,135 @@
-public abstract class Course
-{
-    private String courseCode;
+import java.util.Objects;
+
+public abstract class Course {
+    private final String courseCode;
     private String title;
     private String department;
     private int weeklyHours;
     private int capacity;
-    private String meetingDay;
+    private String meetingDay;   // null when no meeting time is set
     private int startMinute;
     private int endMinute;
 
-    /**
-     * Creates a course.
-     */
     public Course(String courseCode, String title, String department,
-                  int weeklyHours, int capacity)
-    {
-        if (courseCode == null || courseCode.isEmpty())
-        {
-            throw new IllegalArgumentException("Course code empty");
+                  int weeklyHours, int capacity) {
+        if (courseCode == null || courseCode.isBlank()) {
+            throw new IllegalArgumentException("Course code cannot be blank.");
         }
-
-        if (title == null || title.isEmpty())
-        {
-            throw new IllegalArgumentException("Title is empty");
-        }
-
-        if (department == null || department.isEmpty())
-        {
-            throw new IllegalArgumentException("Department is empty");
-        }
-
-        if (weeklyHours <= 0 || capacity <= 0)
-        {
-            throw new IllegalArgumentException(
-                    "Hours and capacity needs to be positive");
-        }
-
-        this.courseCode = courseCode;
-        this.title = title;
-        this.department = department;
+        validateTitle(title);
+        validateDepartment(department);
+        validateWeeklyHours(weeklyHours);
+        validateCapacity(capacity);
+        this.courseCode = courseCode.trim();
+        this.title = title.trim();
+        this.department = department.trim();
         this.weeklyHours = weeklyHours;
         this.capacity = capacity;
     }
 
-    /**
-     * Copy constructor.
-     */
-    public Course(Course other)
-    {
-        this(other.courseCode, other.title, other.department,
+    public Course(Course other) {
+        this(requireOther(other).courseCode, other.title, other.department,
                 other.weeklyHours, other.capacity);
-
-        if (other.meetingDay != null)
-        {
-            setMeetingTime(other.meetingDay,
-                    other.startMinute, other.endMinute);
+        if (other.hasMeetingTime()) {
+            setMeetingTime(other.meetingDay, other.startMinute, other.endMinute);
         }
     }
 
-    public String getCourseCode()
-    {
-        return courseCode;
+    private static Course requireOther(Course other) {
+        if (other == null) throw new IllegalArgumentException("Source course cannot be null.");
+        return other;
     }
 
-    public String getTitle()
-    {
-        return title;
+    private static void validateTitle(String title) {
+        if (title == null || title.isBlank()) throw new IllegalArgumentException("Title cannot be blank.");
     }
 
-    public String getDepartment()
-    {
-        return department;
+    private static void validateDepartment(String department) {
+        if (department == null || department.isBlank()) throw new IllegalArgumentException("Department cannot be blank.");
     }
 
-    public int getWeeklyHours()
-    {
-        return weeklyHours;
+    private static void validateWeeklyHours(int hours) {
+        if (hours <= 0) throw new IllegalArgumentException("Weekly hours must be positive.");
     }
 
-    public int getCapacity()
-    {
-        return capacity;
+    private static void validateCapacity(int capacity) {
+        if (capacity <= 0) throw new IllegalArgumentException("Capacity must be positive.");
     }
 
-    public String getMeetingDay()
-    {
-        return meetingDay;
+    public String getCourseCode() { return courseCode; }
+    public String getTitle() { return title; }
+    public String getDepartment() { return department; }
+    public int getWeeklyHours() { return weeklyHours; }
+    public int getCapacity() { return capacity; }
+    public String getMeetingDay() { return meetingDay; }
+    public int getStartMinute() { return startMinute; }
+    public int getEndMinute() { return endMinute; }
+
+    public void setTitle(String title) {
+        validateTitle(title);
+        this.title = title.trim();
     }
 
-    public int getStartMinute()
-    {
-        return startMinute;
+    public void setDepartment(String department) {
+        validateDepartment(department);
+        this.department = department.trim();
     }
 
-    public int getEndMinute()
-    {
-        return endMinute;
+    public void setWeeklyHours(int weeklyHours) {
+        validateWeeklyHours(weeklyHours);
+        this.weeklyHours = weeklyHours;
     }
 
-    /**
-     * Sets the meeting day and time.
-     */
-    public void setMeetingTime(String meetingDay,
-                               int startMinute, int endMinute)
-    {
-        if (meetingDay == null || meetingDay.isEmpty())
-        {
-            throw new IllegalArgumentException("Meeting day is empty");
+    public void setCapacity(int capacity) {
+        validateCapacity(capacity);
+        this.capacity = capacity;
+    }
+
+    public void setMeetingTime(String meetingDay, int startMinute, int endMinute) {
+        if (meetingDay == null || meetingDay.isBlank()) {
+            throw new IllegalArgumentException("Meeting day cannot be blank.");
         }
-
-        if (startMinute < 0 || startMinute >= 1440
+        if (startMinute < 0 || startMinute >= 1440 // 60 mins x 24 hours
                 || endMinute <= 0 || endMinute > 1440
-                || startMinute >= endMinute)
-        {
-            throw new IllegalArgumentException("Invalid meeting time");
+                || startMinute >= endMinute) {
+            throw new IllegalArgumentException("Invalid meeting time.");
         }
-
-        this.meetingDay = meetingDay;
+        this.meetingDay = meetingDay.trim();
         this.startMinute = startMinute;
         this.endMinute = endMinute;
     }
 
-    /**
-     * Checks whether a meeting time has been assigned.
-     */
-    public boolean hasMeetingTime()
-    {
-        return meetingDay != null;
+    public void clearMeetingTime() {
+        meetingDay = null;
+        startMinute = 0;
+        endMinute = 0;
     }
 
-    /**
-     * Checks whether this course conflicts with another course.
-     */
-    public boolean conflictsWith(Course other)
-    {
-        if (other == null || !hasMeetingTime()
-                || !other.hasMeetingTime())
-        {
-            return false;
-        }
+    public boolean hasMeetingTime() { return meetingDay != null; }
 
-        if (!meetingDay.equalsIgnoreCase(other.meetingDay))
-        {
-            return false;
-        }
-
-        return startMinute < other.endMinute
-                && other.startMinute < endMinute;
+    public boolean conflictsWith(Course other) {
+        if (other == null || !hasMeetingTime() || !other.hasMeetingTime()) return false;
+        if (!meetingDay.equalsIgnoreCase(other.meetingDay)) return false;
+        return startMinute < other.endMinute && other.startMinute < endMinute;
     }
 
-    /**
-     * Returns the course type.
-     */
     public abstract String getCourseType();
+
+    @Override
+    public final boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Course)) return false;
+        return Objects.equals(courseCode, ((Course) obj).courseCode);
+    }
+
+    @Override
+    public final int hashCode() { return Objects.hash(courseCode); }
+
+    @Override
+    public String toString() {
+        String text = getCourseType() + " | Code: " + courseCode + " | Title: " + title
+                + " | Department: " + department + " | Weekly hours: " + weeklyHours
+                + " | Capacity: " + capacity;
+        if (hasMeetingTime()) text += " | Meets: " + meetingDay + " " + startMinute + "-" + endMinute;
+        return text;
+    }
 }
